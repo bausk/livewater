@@ -1,0 +1,12 @@
+.vscode
+.mypy_cache
+docker-stack.yml
+*.env
+__pycache__/
+.mypy_cache/
+.venv/
+.secrets/
+*.pyc
+*/**/*.env
+.ropeproject/
+*.log
