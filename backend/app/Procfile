@@ -1,2 +1,2 @@
 web: /start.sh
-scheduler: worker-start.sh
+scheduler: ./worker-start.sh
