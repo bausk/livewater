@@ -2,6 +2,7 @@ from typing import Any
 
 from fastapi import APIRouter, Depends
 from pydantic.networks import EmailStr
+from celery.result import AsyncResult
 
 from app import models, schemas
 from app.api import deps
@@ -19,8 +20,20 @@ def test_celery(
     """
     Test Celery worker.
     """
-    celery_app.send_task("app.worker.test_celery", args=[msg.msg])
-    return {"msg": "Word received"}
+    res = celery_app.send_task("app.worker.test_celery", args=[msg.msg])
+    return {"msg": res.id}
+
+
+@router.post("/read-celery/", response_model=schemas.Msg, status_code=200)
+def read_celery(
+    msg: schemas.Msg,
+    current_user: models.User = Depends(deps.get_current_active_superuser),
+) -> Any:
+    """
+    Read Celery result.
+    """
+    res = AsyncResult(msg.msg, app=celery_app)
+    return {"msg": f"{res.state} -> {res.get()}"}
 
 
 @router.post("/test-email/", response_model=schemas.Msg, status_code=201)
